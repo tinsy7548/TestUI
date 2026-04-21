@@ -1,0 +1,173 @@
+Great question. Here's a realistic, ordered sequence — not just a checklist, but the why behind each step so you don't do things out of order and have to redo work.
+ 
+Phase 1: Understand Before You Touch Anything
+Do this before opening Figma or writing a single line of code.
+Step 1 — Stakeholder kickoff meeting Get everyone in a room (or a call) once. Capture:
+•	Why are we redesigning right now?
+•	What does success look like in 6 months?
+•	Who has final approval on designs?
+•	Are there any hard deadlines or constraints?
+Getting alignment here prevents redesign-by-committee chaos later.
+Step 2 — Audit the existing site yourself, as a user Before looking at any data or talking to anyone, just use the site. Write down every friction point, confusion, and thing that actually works well. Your fresh eyes won't last — use them now.
+Step 3 — Pull the analytics Go into GA4, Search Console, and any heatmap tools. You're looking for:
+•	Top 10 most visited pages — these are untouchable until late in the process
+•	Where users drop off or exit
+•	What filters and searches are used most
+•	What devices and browsers are dominant
+This data shapes every decision after this point. Don't skip it.
+ 
+Phase 2: Define the Problem Clearly
+Step 4 — Talk to 3–5 real users Even quick 20-minute calls. Ask them:
+•	Walk me through how you use this site on a typical day
+•	What do you wish was easier?
+•	What would you never want us to change?
+You will hear things that no analytics tool would ever show you.
+Step 5 — Write a problem statement Before any solutions, write one paragraph that defines:
+•	Who the users are
+•	What they're trying to accomplish
+•	What's currently failing them
+•	What the redesign needs to solve
+If you can't write this clearly, you don't understand the problem well enough yet. Come back to steps 3 and 4.
+ 
+Phase 3: Structure & Architecture
+Step 6 — Build a full sitemap of the existing site Every page, every section. Tools like Screaming Frog can crawl it automatically. This tells you what you're actually working with — most sites have pages nobody remembers exist.
+Step 7 — Decide what stays, what changes, what goes Using your analytics and user research, categorize every page:
+•	Keep as-is
+•	Redesign
+•	Merge with another page
+•	Remove
+Don't redesign pages that don't need it. Focus your effort where the data says it matters.
+Step 8 — Redesign the information architecture Now plan the new structure — navigation, page hierarchy, how data is organized. Test this with users using a simple card sorting exercise before building anything. This is the cheapest point to find structural problems.
+ 
+Phase 4: Design
+Step 9 — Build a component inventory first List every UI component the site needs: tables, filters, charts, download buttons, search bars, tooltips. This becomes your design system scope. Don't start designing full pages until you know what components exist.
+Step 10 — Design the hardest screens first On a data site that means: a dense data table page, a page with multiple chart types, a heavy filter/search interface. If your design system can handle the hard stuff, the easy pages take care of themselves.
+Step 11 — Design for the edge cases Empty states (no data returned), error states (API failed), loading states, mobile view of a 15-column table. These are where most data site redesigns fall apart. Design them explicitly, don't leave them to developers to figure out.
+Step 12 — Test designs with real users before handoff Even a simple click-through prototype. Watch where they hesitate or get confused. Fix it now — it costs 10x more to fix after development.
+ 
+Phase 5: Development Handoff & Build
+Step 13 — Agree on the redirect map before a single URL changes Every old URL that changes needs a 301 redirect documented. This protects your SEO and any user who has bookmarked or automated against a specific URL.
+Step 14 — Build the component library first, pages second Get the tables, charts, and filter components built and tested in isolation before assembling pages. Finding a bug in a table component before it's on 40 pages is a very different problem than after.
+Step 15 — Test with real data, not placeholder data The moment you plug in actual datasets — long strings, null values, thousands of rows, special characters — things will break. Do this early in development, not during QA.
+ 
+Phase 6: Launch & After
+Step 16 — Soft launch to a segment first if possible A/B test or a staged rollout to a percentage of users before full launch. On a technical data site, your power users will find edge cases your testing didn't.
+Step 17 — Monitor the first 2 weeks intensely Watch bounce rates, error logs, and support tickets daily. Have a rollback plan ready.
+Step 18 — Measure against the success metrics from Step 1 At 30, 60, and 90 days post-launch, check whether the redesign actually moved the numbers you said it would. This closes the loop and informs the next iteration.
+ 
+The Short Version of the Order
+Understand → Define → Structure → Design → Build → Launch → Measure
+Most people start at Design. That's why most redesigns fail to move the metrics even when they look better.
+
+
+Here's a redesign discovery guide tailored specifically to technical data websites:
+ 
+1. Understanding the Data & Its Users
+Who actually uses this site?
+•	Are users data analysts, engineers, scientists, executives, or a mix?
+•	Do they come to explore data, download it, monitor it, or integrate it via API?
+•	What tools are they coming from and going back to? (Excel, Python, Tableau, Power BI, SQL)
+How technically sophisticated are your users? This matters enormously — a site serving data engineers can use dense, compact UI patterns that would completely lose a business analyst audience. Get this wrong and your redesign alienates your core users.
+Watch out for:
+•	Assuming all users are equally technical — segment them and design for each
+•	Overlooking "power users" who have keyboard shortcuts, bookmarks, and deep workflows baked in — disrupting these causes serious backlash
+•	Ignoring the difference between users who read data and users who act on it
+ 
+2. Data Audit Before Anything Else
+Inventory all data types on the site:
+•	Tables, charts, graphs, maps, raw downloads, API endpoints, embedded dashboards
+•	Static vs. live/real-time data feeds
+•	Data that is paginated, filtered, sorted, or searchable
+Understand data volume and scale:
+•	How many rows/records are being rendered? 100? 100,000? Rendering strategy changes completely at scale
+•	Are there datasets so large they require server-side pagination or virtualized tables?
+•	How frequently does data update — hourly, daily, live streaming?
+Watch out for:
+•	Tables with 20+ columns that are currently horizontal-scrolled hacks — a redesign is the opportunity to fix this properly with column pinning, hiding, or reordering
+•	Charts that are static images or outdated libraries (old D3, Highcharts 2.x, Flash-based) — audit every single visualization
+•	CSV/Excel download links buried deep in the UI that users depend on — these can't disappear
+•	Real-time data that your redesign accidentally breaks by swapping in a new rendering layer
+ 
+3. Technical & Performance Audit
+Front-end performance is critical for data sites:
+•	Large datasets kill page load. Get Lighthouse scores and Core Web Vitals before redesigning so you have a baseline — you should be improving them, not regressing
+•	Time to First Byte (TTFB) matters if data is fetched server-side
+•	Check if heavy JavaScript bundles are blocking render — this is extremely common on older data sites built before modern bundling
+Audit the current stack in detail:
+•	What charting libraries are in use? (D3.js, Chart.js, Highcharts, Plotly, ECharts, Observable) — migration has real cost
+•	Are tables built with custom code, AG Grid, DataTables, Handsontable? Each has licensing and capability implications
+•	What APIs serve the data? REST, GraphQL, WebSockets for live data?
+•	Is there a caching layer? (Redis, CDN caching) — redesign can break cache strategies
+Watch out for:
+•	Third-party embedded dashboards (Tableau, Looker, Power BI iframes) — these are notoriously painful to restyle and may look completely out of place in a new design
+•	API rate limits that cause UI loading failures under real user load — stress test before redesign, not after
+•	Data that is hardcoded into the front end vs. pulled dynamically — you'll discover this horror mid-redesign if you don't look now
+ 
+4. Navigation & Information Architecture
+Data sites have unique IA challenges:
+•	Users often need to navigate by dimension — by country, by date range, by sector, by metric — not by page hierarchy like a content site
+•	Faceted filtering and search are often load-bearing — if users can't slice data the way they're used to, the redesign is a failure regardless of how good it looks
+Gather from analytics:
+•	What filters and search terms are used most frequently? These must be prominent in the new design
+•	What data views or report pages get the most traffic? These are your high-value pages — redesign them last, not first, after the pattern library is solid
+•	What is the most common entry point — homepage, a specific dataset, search, or direct URL?
+Watch out for:
+•	Removing or renaming filter labels that users have memorized — even small naming changes cause confusion on technical sites where precision matters
+•	Collapsing filter panels into hamburger menus for "cleanliness" — data users want filters visible at all times, not hidden
+•	Pagination patterns that change — if users are used to 50 rows per page and you switch to infinite scroll, expect complaints
+ 
+5. Data Visualization Inventory
+Go through every chart and visualization on the existing site and document:
+•	Chart type and what question it answers
+•	Library it's built in
+•	Whether it's interactive or static
+•	Whether it's responsive or breaks on mobile
+•	Whether it's accessible (color contrast, screen reader support, alt text)
+Watch out for:
+•	Color palettes used for data that are not colorblind-safe — this is incredibly common and a redesign is the perfect time to fix it. Use palettes like Okabe-Ito or ColorBrewer
+•	Charts where the legend is outside the chart and gets cut off at certain screen sizes
+•	Tooltips that work on hover only — these are completely broken on touch devices
+•	Dual-axis charts that confuse users — document whether to keep, simplify, or replace
+•	Maps that rely on deprecated libraries (Google Maps free tier, old Mapbox GL versions)
+ 
+6. Download, Export & API Workflows
+These are often the most business-critical workflows on a technical data site and the easiest to accidentally break:
+•	Document every download format in use: CSV, Excel, JSON, XML, PDF, Shapefile, Parquet
+•	Are there bulk download tools or only individual file downloads?
+•	Is there a public API? What are its authentication and versioning details?
+•	Are there scheduled email exports or data subscriptions users rely on?
+Watch out for:
+•	Download buttons that use fragile URL patterns that will break when you restructure pages
+•	API documentation that lives on the site and needs to be preserved, versioned, and not 404'd
+•	Users who have automated scripts hitting specific URLs — a URL change with no redirect breaks their entire pipeline
+ 
+7. SEO for Data Sites (Specific Concerns)
+Data sites have unique SEO structure:
+•	Dataset pages, methodology pages, and data dictionary pages often rank for highly specific long-tail queries — audit these in Search Console before touching URL structure
+•	Structured data markup (Schema.org Dataset type) is heavily used by Google to surface data in search — check if it exists and preserve/improve it
+•	Many data pages are generated dynamically — confirm Googlebot can render JavaScript-heavy pages and crawl paginated data properly
+Watch out for:
+•	Switching from server-side rendering to a pure client-side SPA — Google will struggle to index dynamic data pages
+•	Removing the data table from the HTML and replacing it with a canvas-rendered visualization — the actual data becomes invisible to search engines
+•	Pagination changes: switching from ?page=2 to infinite scroll removes crawlable URLs Google has already indexed
+ 
+8. Accessibility on Data-Heavy UIs
+This is frequently neglected on technical sites and is both a legal risk and a usability win:
+•	Tables must have proper <thead>, <th scope>, and caption elements — most data tables on older sites fail this
+•	Charts need text alternatives — either a data table alternative or a descriptive aria-label
+•	Color must never be the only encoding in a chart — always use shape, pattern, or labels as a secondary channel
+•	Keyboard navigation must work through filters, tables, and interactive charts
+•	Focus states must be visible — data sites often strip these out for visual "cleanliness"
+ 
+9. Institutional Knowledge to Capture
+Before redesigning, sit down with whoever manages the data and ask:
+•	Are there any quirks in the data that required special UI workarounds? (e.g., nulls displayed as dashes, outliers suppressed, values estimated)
+•	Are there any pages or features that exist because of a specific contract, partnership, or legal requirement?
+•	What has been tried and failed before?
+•	What do the most vocal/important users complain about most?
+This conversation prevents you from confidently redesigning away something that exists for a very specific reason nobody documented.
+ 
+The Core Principle for Data Site Redesigns
+Visual polish is secondary to data fidelity and workflow continuity. Users of technical data sites have very low tolerance for changes that interrupt how they access, interpret, or extract data — even if the new design is objectively better. Involve real users in testing early, run the old and new design in parallel if possible, and never remove a data access path without providing a clearly communicated replacement.
+
+
