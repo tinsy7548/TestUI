@@ -1,0 +1,332 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0c0f;--surface:#111318;--surface2:#181b22;--surface3:#1e2128;
+    --border:#2a2e38;--text:#e2e8f0;--muted:#6b7280;--accent:#00d4aa;
+    --red:#ff4757;--green:#00d4aa;--blue:#4da6ff;--amber:#f59e0b;--purple:#a78bfa;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',monospace;overflow-x:hidden}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+  .logo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:2px}
+  .ticker-tape{display:flex;gap:20px;overflow:hidden;flex:1;margin:0 20px}
+  .tick{display:flex;gap:6px;align-items:center;font-size:11px;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+  .tick .sym{color:var(--muted);font-weight:500}
+  .tick .val{font-weight:600}
+  .tick .chg{font-size:10px}
+  .pos{color:var(--green)}.neg{color:var(--red)}
+  .topbar-right{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted)}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .main{padding:14px}
+  .toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+  .toolbar-label{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-right:4px}
+  .add-btn{padding:5px 12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;border-radius:4px;transition:all .15s}
+  .add-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.07)}
+  .add-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.1)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-height:600px}
+  .widget{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:grab;user-select:none;transition:box-shadow .15s,transform .1s;position:relative}
+  .widget:active{cursor:grabbing}
+  .widget.dragging{opacity:.5;transform:scale(.97);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  .widget.drag-over{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .widget.span2{grid-column:span 2}
+  .widget.span3{grid-column:span 3}
+  .whead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;border-bottom:1px solid var(--border)}
+  .wtitle{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-family:'IBM Plex Mono',monospace}
+  .wbadge{font-size:10px;padding:2px 7px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-weight:600}
+  .wbadge.g{background:rgba(0,212,170,.15);color:var(--green)}
+  .wbadge.r{background:rgba(255,71,87,.15);color:var(--red)}
+  .wbadge.b{background:rgba(77,166,255,.15);color:var(--blue)}
+  .wbadge.a{background:rgba(245,158,11,.15);color:var(--amber)}
+  .wbody{padding:12px}
+  .close-btn{width:18px;height:18px;border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;border-radius:3px;transition:color .15s,background .15s}
+  .close-btn:hover{color:var(--red);background:rgba(255,71,87,.1)}
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .metric{background:var(--surface2);border-radius:4px;padding:10px 12px}
+  .mlabel{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
+  .mval{font-size:20px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+  .msub{font-size:11px;font-family:'IBM Plex Mono',monospace}
+  .stock-list{display:flex;flex-direction:column;gap:0}
+  .stock-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+  .stock-row:last-child{border-bottom:none}
+  .sname{font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+  .sfull{font-size:10px;color:var(--muted);margin-top:1px}
+  .sprice{font-size:13px;font-weight:600;font-family:'IBM Plex Mono',monospace;text-align:right}
+  .schg{font-size:10px;font-family:'IBM Plex Mono',monospace;text-align:right}
+  .sbar{width:60px;height:30px}
+  .ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .ob-side{display:flex;flex-direction:column;gap:2px}
+  .ob-row{display:flex;justify-content:space-between;padding:3px 6px;border-radius:3px;font-size:10px;font-family:'IBM Plex Mono',monospace}
+  .ob-row.ask{background:rgba(255,71,87,.08)}
+  .ob-row.bid{background:rgba(0,212,170,.08)}
+  .ob-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:3px;font-family:'IBM Plex Mono',monospace}
+  canvas{display:block}
+  .heatmap{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+  .hm-cell{border-radius:3px;padding:8px 4px;text-align:center;cursor:pointer;transition:opacity .15s}
+  .hm-cell:hover{opacity:.8}
+  .hm-sym{font-size:11px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+  .hm-chg{font-size:10px;font-family:'IBM Plex Mono',monospace}
+  .news-list{display:flex;flex-direction:column;gap:0}
+  .news-item{padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .news-item:last-child{border-bottom:none}
+  .news-item:hover .ntitle{color:var(--blue)}
+  .ntag{font-size:9px;text-transform:uppercase;letter-spacing:1px;font-family:'IBM Plex Mono',monospace;padding:2px 6px;border-radius:2px;display:inline-block;margin-bottom:4px}
+  .ntitle{font-size:12px;font-weight:500;line-height:1.4;transition:color .15s}
+  .ntime{font-size:10px;color:var(--muted);margin-top:3px;font-family:'IBM Plex Mono',monospace}
+  .portfolio-bar{height:6px;border-radius:3px;background:var(--surface3);margin:6px 0;overflow:hidden;display:flex}
+  .pbar-seg{height:100%;transition:width .3s}
+  .port-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
+  .port-row:last-child{border-bottom:none}
+  .pdot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .pname{font-size:11px;margin-left:8px;flex:1;font-family:'IBM Plex Mono',monospace}
+  .ppct{font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)}
+  .pval{font-size:11px;font-family:'IBM Plex Mono',monospace;font-weight:600}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;color:var(--muted);gap:8px}
+  .empty-icon{font-size:24px;opacity:.4}
+  .empty-text{font-size:12px;font-family:'IBM Plex Mono',monospace}
+</style>
+
+<div class="topbar">
+  <div class="logo">MKTRM</div>
+  <div class="ticker-tape" id="tickerTape"></div>
+  <div class="topbar-right">
+    <div class="live-dot"></div>
+    <span>LIVE</span>
+    <span id="clk" style="font-family:'IBM Plex Mono',monospace;font-size:11px"></span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="toolbar">
+    <span class="toolbar-label">ADD WIDGET:</span>
+    <button class="add-btn" onclick="addWidget('price')">+ Price</button>
+    <button class="add-btn" onclick="addWidget('line')">+ Line Chart</button>
+    <button class="add-btn" onclick="addWidget('watchlist')">+ Watchlist</button>
+    <button class="add-btn" onclick="addWidget('orderbook')">+ Order Book</button>
+    <button class="add-btn" onclick="addWidget('heatmap')">+ Heatmap</button>
+    <button class="add-btn" onclick="addWidget('portfolio')">+ Portfolio</button>
+    <button class="add-btn" onclick="addWidget('news')">+ News</button>
+    <button class="add-btn" onclick="addWidget('bar')">+ Volume</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const stocks={
+  AAPL:{name:'Apple',price:189.43,chg:2.31,pct:1.24,color:'#4da6ff'},
+  MSFT:{name:'Microsoft',price:415.28,chg:-1.87,pct:-0.45,color:'#a78bfa'},
+  GOOGL:{name:'Alphabet',price:172.54,chg:3.12,pct:1.84,color:'#00d4aa'},
+  TSLA:{name:'Tesla',price:248.91,chg:-6.43,pct:-2.52,color:'#ff4757'},
+  NVDA:{name:'NVIDIA',price:875.62,chg:14.23,pct:1.65,color:'#f59e0b'},
+  META:{name:'Meta',price:511.34,chg:7.89,pct:1.57,color:'#4da6ff'},
+  AMZN:{name:'Amazon',price:188.72,chg:-0.54,pct:-0.29,color:'#00d4aa'},
+  NFLX:{name:'Netflix',price:632.45,chg:11.23,pct:1.81,color:'#ff4757'},
+  AMD:{name:'AMD',price:158.32,chg:-2.11,pct:-1.31,color:'#a78bfa'},
+  INTC:{name:'Intel',price:43.87,chg:0.73,pct:1.69,color:'#f59e0b'}
+};
+
+function rndArr(n,base,vol){const a=[];let v=base;for(let i=0;i<n;i++){v+=((Math.random()-.48)*vol);a.push(parseFloat(v.toFixed(2)));}return a;}
+function rndPriceHistory(sym){const s=stocks[sym];return rndArr(60,s.price*0.95,s.price*0.008);}
+
+const priceHistories={};
+Object.keys(stocks).forEach(s=>{priceHistories[s]=rndPriceHistory(s);});
+
+const timeLabels=[];
+for(let h=9;h<=15;h++){for(let m=0;m<60;m+=6){if(h===15&&m>30)break;timeLabels.push(`${h}:${m.toString().padStart(2,'0')}`);}}
+
+let widgets=[
+  {id:1,type:'price',size:'1x1'},
+  {id:2,type:'line',size:'2x1',sym:'AAPL'},
+  {id:3,type:'watchlist',size:'1x1'},
+  {id:4,type:'heatmap',size:'2x1'},
+  {id:5,type:'orderbook',size:'1x1'},
+  {id:6,type:'portfolio',size:'1x1'},
+  {id:7,type:'news',size:'2x1'},
+  {id:8,type:'bar',size:'1x1',sym:'NVDA'},
+];
+let nextId=9;
+let dragSrc=null;
+
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtM(n){return'$'+(n/1e9).toFixed(1)+'B';}
+
+function buildPriceWidget(w){
+  const syms=Object.keys(stocks).slice(0,4);
+  return`<div class="whead"><span class="wtitle">Market Overview</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody"><div class="metric-grid">
+    ${syms.map(s=>{const st=stocks[s];const pos=st.chg>=0;return`<div class="metric"><div class="mlabel">${s}</div><div class="mval ${pos?'pos':'neg'}" style="font-size:16px">$${fmt(st.price)}</div><div class="msub ${pos?'pos':'neg'}">${pos?'+':''}${fmt(st.chg)} (${pos?'+':''}${st.pct}%)</div></div>`;}).join('')}
+  </div></div>`;
+}
+
+function buildLineWidget(w){
+  const sym=w.sym||'AAPL';const s=stocks[sym];const pos=s.chg>=0;
+  const uid=`lc${w.id}`;
+  setTimeout(()=>{
+    const el=document.getElementById(uid);if(!el)return;
+    const data=priceHistories[sym];
+    new Chart(el,{type:'line',data:{labels:timeLabels.slice(0,data.length),datasets:[{data,borderColor:pos?'#00d4aa':'#ff4757',borderWidth:1.5,pointRadius:0,fill:true,backgroundColor:pos?'rgba(0,212,170,.08)':'rgba(255,71,87,.08)',tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`$${fmt(ctx.raw)}`},backgroundColor:'#1e2128',titleColor:'#6b7280',bodyColor:'#e2e8f0',borderColor:'#2a2e38',borderWidth:1}},scales:{x:{display:true,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4b5563',font:{size:9,family:'IBM Plex Mono'},maxTicksLimit:8}},y:{display:true,position:'right',grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4b5563',font:{size:9,family:'IBM Plex Mono'},callback:v=>`$${Math.round(v)}`}}}}});
+  },50);
+  const symSel=Object.keys(stocks).slice(0,5).map(k=>`<button class="add-btn ${k===sym?'active':''}" style="padding:3px 8px;font-size:10px" onclick="changeLineSym(${w.id},'${k}')">${k}</button>`).join('');
+  return`<div class="whead"><span class="wtitle">${sym} — 1D</span><div style="display:flex;align-items:center;gap:6px"><span class="wbadge ${pos?'g':'r'}">${pos?'+':''}${s.pct}%</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div></div>
+  <div class="wbody" style="padding-bottom:6px"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace">$${fmt(s.price)}</span><span class="msub ${pos?'pos':'neg'}">${pos?'+':''}${fmt(s.chg)}</span></div>
+  <div style="display:flex;gap:4px;margin-bottom:8px">${symSel}</div>
+  <div style="position:relative;height:160px;"><canvas id="${uid}" role="img" aria-label="${sym} price chart" aria-hidden="true"></canvas></div></div>`;
+}
+
+function buildWatchlistWidget(w){
+  const syms=['AAPL','TSLA','NVDA','META','AMD'];
+  return`<div class="whead"><span class="wtitle">Watchlist</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody" style="padding-top:4px"><div class="stock-list">${syms.map(s=>{const st=stocks[s];const pos=st.chg>=0;const d=priceHistories[s].slice(-10);const mn=Math.min(...d),mx=Math.max(...d);const pts=d.map((v,i)=>`${(i/9)*56},${20-((v-mn)/(mx-mn||1))*16}`).join(' ');return`<div class="stock-row"><div><div class="sname">${s}</div><div class="sfull">${st.name}</div></div><svg class="sbar" viewBox="0 0 60 24" style="flex-shrink:0"><polyline points="${pts}" fill="none" stroke="${pos?'#00d4aa':'#ff4757'}" stroke-width="1.5"/></svg><div><div class="sprice">$${fmt(st.price)}</div><div class="schg ${pos?'pos':'neg'}">${pos?'+':''}${st.pct}%</div></div></div>`;}).join('')}</div></div>`;
+}
+
+function buildOrderBookWidget(w){
+  const sym='AAPL';const base=stocks[sym].price;
+  const asks=Array.from({length:5},(_,i)=>({p:(base+(i+1)*0.12).toFixed(2),q:Math.floor(Math.random()*900+100)}));
+  const bids=Array.from({length:5},(_,i)=>({p:(base-(i+1)*0.12).toFixed(2),q:Math.floor(Math.random()*900+100)}));
+  return`<div class="whead"><span class="wtitle">Order Book</span><span class="wbadge b">AAPL</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody" style="padding-top:6px">
+  <div class="ob-grid">
+    <div><div class="ob-label" style="color:#ff4757">Asks</div>${asks.map(a=>`<div class="ob-row ask"><span style="color:#ff4757">${a.p}</span><span style="color:#6b7280">${a.q}</span></div>`).join('')}</div>
+    <div><div class="ob-label" style="color:#00d4aa">Bids</div>${bids.map(b=>`<div class="ob-row bid"><span style="color:#00d4aa">${b.p}</span><span style="color:#6b7280">${b.q}</span></div>`).join('')}</div>
+  </div>
+  <div style="text-align:center;font-size:11px;color:#6b7280;font-family:'IBM Plex Mono',monospace;margin-top:8px;padding-top:8px;border-top:1px solid #2a2e38">Spread: <span style="color:#e2e8f0">$0.12</span></div></div>`;
+}
+
+function buildHeatmapWidget(w){
+  const syms=Object.keys(stocks);
+  const cells=syms.map(s=>{const st=stocks[s];const pos=st.chg>=0;const intensity=Math.min(Math.abs(st.pct)/3,1);const c=pos?`rgba(0,212,170,${0.15+intensity*.5})`:`rgba(255,71,87,${0.15+intensity*.5})`;return`<div class="hm-cell" style="background:${c}"><div class="hm-sym">${s}</div><div class="hm-chg ${pos?'pos':'neg'}">${pos?'+':''}${st.pct}%</div></div>`;}).join('');
+  return`<div class="whead"><span class="wtitle">Market Heatmap</span><span class="wbadge a">S&P 500</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody"><div class="heatmap">${cells}</div></div>`;
+}
+
+function buildPortfolioWidget(w){
+  const holdings=[{sym:'AAPL',pct:32,val:24310,color:'#4da6ff'},{sym:'NVDA',pct:28,val:21230,color:'#f59e0b'},{sym:'MSFT',pct:22,val:16660,color:'#a78bfa'},{sym:'GOOGL',pct:11,val:8330,color:'#00d4aa'},{sym:'Other',pct:7,val:5300,color:'#2a2e38'}];
+  const bars=holdings.map(h=>`<div class="pbar-seg" style="width:${h.pct}%;background:${h.color}"></div>`).join('');
+  const rows=holdings.map(h=>`<div class="port-row"><div class="pdot" style="background:${h.color}"></div><span class="pname">${h.sym}</span><span class="ppct">${h.pct}%</span><span class="pval">$${h.val.toLocaleString()}</span></div>`).join('');
+  return`<div class="whead"><span class="wtitle">Portfolio</span><span class="wbadge g">+8.4%</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody"><div style="margin-bottom:4px"><div style="font-size:11px;color:#6b7280;font-family:'IBM Plex Mono',monospace">Total Value</div><div style="font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace">$75,830</div></div>
+  <div class="portfolio-bar">${bars}</div>${rows}</div>`;
+}
+
+function buildNewsWidget(w){
+  const items=[
+    {tag:'MACRO',tc:'#f59e0b',tbg:'rgba(245,158,11,.15)',title:'Fed holds rates steady amid resilient jobs data, signals caution on cuts',time:'2m ago'},
+    {tag:'TECH',tc:'#4da6ff',tbg:'rgba(77,166,255,.15)',title:'NVIDIA announces next-gen Blackwell GPU architecture at GTC conference',time:'14m ago'},
+    {tag:'EARNINGS',tc:'#00d4aa',tbg:'rgba(0,212,170,.15)',title:'Apple Q1 results beat estimates; services revenue hits record $23.1B',time:'38m ago'},
+    {tag:'ALERT',tc:'#ff4757',tbg:'rgba(255,71,87,.15)',title:'Tesla cuts Model Y prices for fourth time this year in key markets',time:'1h ago'},
+  ];
+  const html=items.map(n=>`<div class="news-item"><span class="ntag" style="color:${n.tc};background:${n.tbg}">${n.tag}</span><div class="ntitle">${n.title}</div><div class="ntime">${n.time}</div></div>`).join('');
+  return`<div class="whead"><span class="wtitle">News Feed</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody" style="padding-top:4px"><div class="news-list">${html}</div></div>`;
+}
+
+function buildBarWidget(w){
+  const sym=w.sym||'NVDA';const s=stocks[sym];const pos=s.chg>=0;const uid=`bc${w.id}`;
+  const vols=Array.from({length:20},()=>Math.floor(Math.random()*9e6+1e6));
+  const cols=vols.map((_,i)=>i%3===0?'rgba(255,71,87,.7)':'rgba(0,212,170,.7)');
+  setTimeout(()=>{
+    const el=document.getElementById(uid);if(!el)return;
+    new Chart(el,{type:'bar',data:{labels:timeLabels.slice(0,20),datasets:[{data:vols,backgroundColor:cols,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${(ctx.raw/1e6).toFixed(1)}M shares`},backgroundColor:'#1e2128',titleColor:'#6b7280',bodyColor:'#e2e8f0',borderColor:'#2a2e38',borderWidth:1}},scales:{x:{display:true,grid:{display:false},ticks:{color:'#4b5563',font:{size:8,family:'IBM Plex Mono'},maxTicksLimit:6}},y:{display:true,position:'right',grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4b5563',font:{size:8,family:'IBM Plex Mono'},callback:v=>`${(v/1e6).toFixed(0)}M`}}}}});
+  },50);
+  return`<div class="whead"><span class="wtitle">${sym} Volume</span><span class="wbadge ${pos?'g':'r'}">${pos?'+':''}${s.pct}%</span><button class="close-btn" onclick="removeWidget(${w.id})">✕</button></div>
+  <div class="wbody"><div style="position:relative;height:175px;"><canvas id="${uid}" role="img" aria-label="${sym} volume bar chart" aria-hidden="true"></canvas></div></div>`;
+}
+
+function buildWidget(w){
+  const span=w.size==='2x1'?'span2':w.size==='3x1'?'span3':'';
+  let inner='';
+  if(w.type==='price')inner=buildPriceWidget(w);
+  else if(w.type==='line')inner=buildLineWidget(w);
+  else if(w.type==='watchlist')inner=buildWatchlistWidget(w);
+  else if(w.type==='orderbook')inner=buildOrderBookWidget(w);
+  else if(w.type==='heatmap')inner=buildHeatmapWidget(w);
+  else if(w.type==='portfolio')inner=buildPortfolioWidget(w);
+  else if(w.type==='news')inner=buildNewsWidget(w);
+  else if(w.type==='bar')inner=buildBarWidget(w);
+  const el=document.createElement('div');
+  el.className=`widget ${span}`;
+  el.id=`w${w.id}`;
+  el.draggable=true;
+  el.innerHTML=inner;
+  el.addEventListener('dragstart',onDragStart);
+  el.addEventListener('dragend',onDragEnd);
+  el.addEventListener('dragover',onDragOver);
+  el.addEventListener('dragleave',onDragLeave);
+  el.addEventListener('drop',onDrop);
+  return el;
+}
+
+function renderGrid(){
+  const g=document.getElementById('grid');
+  g.innerHTML='';
+  widgets.forEach(w=>{g.appendChild(buildWidget(w));});
+  if(widgets.length===0){const e=document.createElement('div');e.style.gridColumn='span 3';e.innerHTML=`<div class="empty-state"><div class="empty-icon">⬜</div><div class="empty-text">No widgets. Add one above.</div></div>`;g.appendChild(e);}
+}
+
+function addWidget(type){
+  const sizes={line:'2x1',heatmap:'2x1',news:'2x1'};
+  widgets.push({id:nextId++,type,size:sizes[type]||'1x1',sym:type==='line'?'AAPL':type==='bar'?'NVDA':undefined});
+  renderGrid();
+}
+
+function removeWidget(id){
+  widgets=widgets.filter(w=>w.id!==id);
+  renderGrid();
+}
+
+function changeLineSym(id,sym){
+  const w=widgets.find(w=>w.id===id);
+  if(w){w.sym=sym;const el=document.getElementById(`w${id}`);if(el){const nw=buildWidget(w);el.replaceWith(nw);}}
+}
+window.changeLineSym=changeLineSym;
+window.removeWidget=removeWidget;
+window.addWidget=addWidget;
+
+function onDragStart(e){dragSrc=this;this.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function onDragEnd(){document.querySelectorAll('.widget').forEach(w=>w.classList.remove('dragging','drag-over'));dragSrc=null;}
+function onDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move';if(this!==dragSrc)this.classList.add('drag-over');}
+function onDragLeave(){this.classList.remove('drag-over');}
+function onDrop(e){
+  e.preventDefault();this.classList.remove('drag-over');
+  if(!dragSrc||dragSrc===this)return;
+  const srcId=parseInt(dragSrc.id.slice(1));
+  const dstId=parseInt(this.id.slice(1));
+  const si=widgets.findIndex(w=>w.id===srcId);
+  const di=widgets.findIndex(w=>w.id===dstId);
+  if(si<0||di<0)return;
+  const tmp=widgets[si];widgets[si]=widgets[di];widgets[di]=tmp;
+  renderGrid();
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clk').textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+}
+
+function buildTicker(){
+  const tape=document.getElementById('tickerTape');
+  const syms=['AAPL','MSFT','GOOGL','TSLA','NVDA','META','AMZN','NFLX'];
+  tape.innerHTML=syms.map(s=>{const st=stocks[s];const pos=st.chg>=0;return`<div class="tick"><span class="sym">${s}</span><span class="val ${pos?'pos':'neg'}">$${fmt(st.price)}</span><span class="chg ${pos?'pos':'neg'}">${pos?'▲':'▼'}${Math.abs(st.pct)}%</span></div>`;}).join('');
+}
+
+function simulateTick(){
+  Object.keys(stocks).forEach(s=>{
+    const st=stocks[s];
+    const delta=(Math.random()-.495)*st.price*.003;
+    st.price=parseFloat(Math.max(st.price+delta,.01).toFixed(2));
+    st.chg=parseFloat((st.chg+delta*.5).toFixed(2));
+    st.pct=parseFloat(((st.chg/(st.price-st.chg))*100).toFixed(2));
+    priceHistories[s].push(st.price);
+    priceHistories[s].shift();
+  });
+  buildTicker();
+}
+
+renderGrid();
+buildTicker();
+updateClock();
+setInterval(updateClock,1000);
+setInterval(()=>{simulateTick();},3000);
+</script>
